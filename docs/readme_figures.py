@@ -131,14 +131,14 @@ def lines(s, t, theme):
         v = r["median"]
         ax.text(v + (0.04 if v > 0 else -0.04), yi, f"{v:+.1f}", va="center", ha="left" if v > 0 else "right",
                 color=t["text"], fontsize=9.5)
-    ax.set_yticks(y, [f"{r['mode']} {r['line_id']}" for _, r in show.iterrows()])
+    ax.set_yticks(y, [f"line {r['line_id']}" for _, r in show.iterrows()])  # STIB tags M5/M6/T81 as bus here (likely replacement buses): show the code only
     ax.axvline(0, color=t["muted"], lw=1)
     ax.set_xlim(-2.6, 1.9)
     ax.xaxis.grid(True, color=t["grid"], lw=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(left=False)
     ax.spines["left"].set_visible(False)
-    ax.text(1.85, y[len(late) + 2], "night buses (N..) and bus 72\nrun ahead of the timetable", ha="right",
+    ax.text(1.85, y[len(late) + 2], "night buses (N..) and line 72\nrun ahead of the timetable", ha="right",
             va="center", color=t["text2"], fontsize=9)
     ax.set_xlabel("Median excess wait at a stop, minutes (negative = shorter wait than the timetable)")
     ax.set_title(f"Only {over} of {len(g)} lines keep people waiting more than a minute extra")

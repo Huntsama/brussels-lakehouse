@@ -1,0 +1,45 @@
+name: export
+# Manual only: rebuild silver/gold from every bronze file and hand the gold tables back as Parquet (a run artifact),
+# for studies run elsewhere (brussels-transit-ml). Nothing is uploaded to Azure or the site.
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+      LAKE_ACCOUNT: belakehouselake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      # the bronze files the hourly publish keeps in its cache; only yesterday and today are downloaded on top
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/bronze
+          key: bronze-export-${{ github.run_id }}
+          restore-keys: bronze-
+      - name: download new bronze, build, export
+        run: |
+          dl() { az storage blob download-batch -s bronze -d data/bronze --pattern "$1" --account-name "$LAKE_ACCOUNT" --auth-mode key --overwrite -o none --only-show-errors; }
+          if [ -d data/bronze/stib_waiting ]; then
+            for day in "$(date -u -d yesterday +%F)" "$(date -u +%F)"; do dl "*/date=$day/*"; done
+          else
+            mkdir -p data/bronze; dl '*/*/*'
+          fi
+          uv run dbt build --project-dir transform --profiles-dir transform
+          mkdir -p export
+          uv run python - <<'PY'
+          import duckdb
+          con = duckdb.connect("data/lakehouse.duckdb", read_only=True)
+          for t in ["stop_line_hourly", "city_hourly"]:
+              con.execute(f"copy (select * replace (hour at time zone 'UTC' as hour) from main_gold.{t} order by hour) to 'export/{t}.parquet' (format parquet)")
+              n, lo, hi = con.execute(f"select count(*), min(hour)::varchar, max(hour)::varchar from main_gold.{t}").fetchone()
+              print(f"{t}: {n:,} rows, {lo} -> {hi}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gold-parquet
+          path: export/
+          retention-days: 7

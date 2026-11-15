@@ -1,8 +1,11 @@
 name: export
-# Manual only: rebuild silver/gold from every bronze file and hand the gold tables back as Parquet (a run artifact),
-# for studies run elsewhere (brussels-transit-ml). Nothing is uploaded to Azure or the site.
+# Rebuild silver/gold from every bronze file and hand the gold tables back as Parquet, for studies run elsewhere
+# (brussels-transit-ml): as a run artifact, and on the public static site under /data/ (open data, overwritten weekly),
+# where the weekly retrain in brussels-transit-ml downloads them. Monday 03:30 UTC, or by hand.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1"
 
 jobs:
   export:
@@ -38,6 +41,11 @@ jobs:
               n, lo, hi = con.execute(f"select count(*), min(hour)::varchar, max(hour)::varchar from main_gold.{t}").fetchone()
               print(f"{t}: {n:,} rows, {lo} -> {hi}")
           PY
+      - name: publish the Parquet files on the static site
+        run: |
+          az storage blob upload-batch -d '$web' -s export --destination-path data --account-name "$LAKE_ACCOUNT" \
+            --auth-mode key --overwrite -o none --only-show-errors --content-type application/vnd.apache.parquet
+          echo "https://$LAKE_ACCOUNT.z1.web.core.windows.net/data/stop_line_hourly.parquet"
       - uses: actions/upload-artifact@v4
         with:
           name: gold-parquet

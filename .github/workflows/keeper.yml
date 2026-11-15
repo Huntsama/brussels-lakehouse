@@ -1,0 +1,36 @@
+name: keeper
+# GitHub runs the hourly `schedule` of a quiet repo only every 4-6 hours (measured Oct-Nov 2026: 125 of 125 gaps
+# over 2 h, up to 11 h). This job triggers `publish` itself at minute 07 of every hour for ~5 h 40 min, then
+# starts a fresh keeper (the 6 h job limit). A workflow_dispatch sent with GITHUB_TOKEN is allowed to start runs.
+# The 6-hourly schedule below only restarts the chain if it ever breaks; one keeper at a time (concurrency).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *"
+
+concurrency: keeper
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: trigger publish every hour
+        run: |
+          stop=$((SECONDS + 340 * 60))
+          while :; do
+            gh workflow run publish.yml -R "$GITHUB_REPOSITORY" && echo "$(date -u +%FT%TZ) publish triggered"
+            now=$(date -u +%s); next=$(( (now / 3600 + 1) * 3600 + 7 * 60 ))
+            wait=$(( next - now )); [ $wait -gt 3600 ] && wait=$(( wait - 3600 ))
+            [ $((SECONDS + wait)) -ge $stop ] && break
+            sleep "$wait"
+          done
+      - name: hand over to a new keeper
+        if: always()
+        run: gh workflow run keeper.yml -R "$GITHUB_REPOSITORY"

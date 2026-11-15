@@ -46,7 +46,21 @@ flowchart LR
   - `stop_line_hourly`: **Excess Wait Time** per stop, line and hour, the punctuality measure Transport for London uses for frequent services. Actual wait (minutes to the next vehicle at a random moment, from our snapshots) minus scheduled wait (`Σh² / 2Σh` over timetable headways).
   - `city_hourly`: one row per hour with median wait, excess wait, vehicles in service, NO₂/PM and grid load.
 - **Tests**: pytest for the ingest, dbt tests (not null, unique, accepted values, value ranges) on every model. CI runs both on a small sample.
+- **Monitoring**: see below.
 - **Infra as code**: `infra/main.tf` creates the data lake, the Function app (Flex Consumption), its role assignments and a $10/month budget alert.
+
+## Monitoring
+
+[![freshness](https://github.com/Huntsama/brussels-lakehouse/actions/workflows/freshness.yml/badge.svg)](https://github.com/Huntsama/brussels-lakehouse/actions/workflows/freshness.yml)
+
+Every 2 hours the `freshness` workflow ([`lakehouse/freshness.py`](lakehouse/freshness.py)) reads the published page and `lines.json` from lakehouse.jwds.me and checks two clocks:
+
+| Check | Means when old | Warn | Fail |
+|---|---|---|---|
+| page and `lines.json` build time (`updated`) | publishing stopped | > 6 h | > 12 h |
+| newest STIB snapshot in the page (`last_snapshot`) | ingestion stopped | > 6 h | > 12 h |
+
+A warning shows as an annotation on the run. A failure fails the run, and GitHub emails the repo owner. The publish job also refuses to upload a page whose newest reading is more than 12 hours old. Thresholds are wide on purpose: STIB is silent about 5 hours a night, and GitHub's hourly schedule has skipped up to 11 hours at a time. The monitor runs on GitHub Actions too, so if GitHub stops scheduled workflows altogether it stops with them.
 
 ## Analysis
 
@@ -106,6 +120,7 @@ cd .. && func azure functionapp publish func-belakehouse
 - [x] Public dashboard, rebuilt hourly by GitHub Actions
 - [x] Analysis script: by mode, by line, by hour, correlations
 - [x] `lines.json` data product, read by the Brussels Live map
+- [x] Freshness monitor on the published page, alerts by GitHub email
 - [x] One week of data (12 to 18 Oct 2026)
 - [ ] Correlation study written up
 - [ ] Machine learning: excess wait per stop and hour, and a correction for STIB's countdown

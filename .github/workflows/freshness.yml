@@ -1,0 +1,14 @@
+name: freshness
+# Watches what the publish workflow put online (lakehouse.jwds.me and its lines.json data product).
+# A stale page or an old newest reading fails this run, and GitHub emails the repo owner about the failure.
+on:
+  schedule:
+    - cron: "37 */2 * * *"  # every 2 hours, away from publish's minute 7
+  workflow_dispatch:
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m lakehouse.freshness

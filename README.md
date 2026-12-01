@@ -83,7 +83,8 @@ uv run docs/readme_figures.py                                      # these figur
 
 Collecting since 10 Oct 2026. Next: a written-up correlation study and a Power BI / Fabric report; the ML lives in
 [brussels-transit-ml](https://github.com/Huntsama/brussels-transit-ml). Actual wait comes from STIB's own arrival
-predictions, not measured arrivals, and about 24% of live stop IDs have no exact GTFS match, so they are left out.
+predictions, not measured arrivals. Live stop IDs drop the platform letter GTFS uses (5088 vs 5088F), so both
+are matched on the bare number; about 2% of live stops still have no GTFS match and are left out.
 
 ## More
 

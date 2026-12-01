@@ -167,7 +167,7 @@ PAGE = """<!doctype html>
         <h3 class="font-semibold text-slate-900 mb-2">Limits</h3>
         <ul class="list-disc pl-4 space-y-1.5">
           <li>Arrival times are STIB's own predictions, not measured arrivals.</li>
-          <li>About a quarter of stops can't be matched to the timetable and are left out, as are Noctis night buses.</li>
+          <li>About 2% of stops can't be matched to the timetable and are left out, as are Noctis night buses.</li>
           <li>STIB keeps no history, so the record starts when this pipeline did.</li>
         </ul>
       </div>

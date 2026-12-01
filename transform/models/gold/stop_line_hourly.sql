@@ -20,21 +20,22 @@ headways as (
                      lead(scheduled_departure) over (partition by stop_id, line_id order by scheduled_departure)) / 60.0 as h
     from {{ ref('gtfs_departures') }}
 ),
+-- headways stay per GTFS platform above; a live stop takes the timetable of every platform with its key
 swt as (
-    select stop_id, line_id, mode, date_trunc('hour', scheduled_departure) as hour,
+    select {{ stop_key('stop_id') }} as stop_key, line_id, mode, date_trunc('hour', scheduled_departure) as hour,
            sum(h * h) / (2 * sum(h)) as scheduled_wait_min
     from headways
     where h > 0 and h <= 60
     group by all
 )
 select
-    stop_id,
-    line_id,
+    awt.stop_id,
+    awt.line_id,
     mode,
-    hour,
+    awt.hour,
     snapshots,
     actual_wait_min,
     scheduled_wait_min,
     actual_wait_min - scheduled_wait_min as excess_wait_min
 from awt
-join swt using (stop_id, line_id, hour)
+join swt on swt.stop_key = {{ stop_key('awt.stop_id') }} and swt.line_id = awt.line_id and swt.hour = awt.hour

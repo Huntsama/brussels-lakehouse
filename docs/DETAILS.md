@@ -108,7 +108,8 @@ cd .. && func azure functionapp publish func-belakehouse
 
 - STIB publishes no history, so delays can only be measured from the snapshots this pipeline has collected.
 - Actual wait uses STIB's live prediction of the next arrival, not a measured arrival. Excess wait is only as good as that prediction.
-- About 24% of live stop IDs have no exact match in the GTFS timetable, so those stops are left out of excess wait.
+- Live stop IDs are matched to GTFS without the platform letter and leading zeros (5088 = 5088F); about 2% of live stops
+  still have no GTFS match, so those stops are left out of excess wait.
 - Elia's measured load arrives with about a day of delay; the latest hours are empty until it does.
 - Brussels air is averaged over all stations; per-commune values need a stop-to-station mapping.
 

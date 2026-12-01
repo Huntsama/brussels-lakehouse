@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
-      # the bronze files the hourly publish keeps in its cache; only yesterday and today are downloaded on top
+      # the bronze files the hourly publish keeps in its cache; pull_bronze.sh downloads the days missing from it
       - uses: actions/cache/restore@v4
         with:
           path: data/bronze
@@ -25,12 +25,7 @@ jobs:
           restore-keys: bronze-
       - name: download new bronze, build, export
         run: |
-          dl() { az storage blob download-batch -s bronze -d data/bronze --pattern "$1" --account-name "$LAKE_ACCOUNT" --auth-mode key --overwrite -o none --only-show-errors; }
-          if [ -d data/bronze/stib_waiting ]; then
-            for day in "$(date -u -d yesterday +%F)" "$(date -u +%F)"; do dl "*/date=$day/*"; done
-          else
-            mkdir -p data/bronze; dl '*/*/*'
-          fi
+          ./pull_bronze.sh
           uv run dbt build --project-dir transform --profiles-dir transform
           mkdir -p export
           uv run python - <<'PY'

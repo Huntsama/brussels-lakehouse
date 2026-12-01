@@ -27,12 +27,13 @@ evening of 16 Oct.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme-lines-dark.png">
-  <img alt="Median excess wait by line: lines M6 +1.4 min, T81 +1.2, 69 +1.0 are the only lines over a minute; night buses and line 72 run early" src="docs/img/readme-lines-light.png">
+  <img alt="Median excess wait by line: lines M6 +1.4 min, T81 +1.2, 69 +1.0 are the only lines over a minute; lines 72, 78 and 76 run early" src="docs/img/readme-lines-light.png">
 </picture>
 
-Outside the 12 Oct strike, STIB mostly keeps its promise: only 3 of 88 lines make people wait more than a minute
+Outside the 12 Oct strike, STIB mostly keeps its promise: only 3 of 77 lines make people wait more than a minute
 extra at a typical stop (lines M6 +1.4 min, T81 +1.2, 69 +1.0; STIB's feed records M5, M6 and T81 as buses here,
-likely replacement services). On night buses and line 72 people wait less than the timetable implies.
+likely replacement services). On lines 72, 78 and 76 people wait less than the timetable implies. Night buses are
+left out, as on the dashboard: they run every 30-60 min, and excess wait breaks on gaps that long.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/readme-rush-dark.png">

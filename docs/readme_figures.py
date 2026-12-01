@@ -116,8 +116,13 @@ def collector(s, t, theme):
     return full
 
 
+def day_lines(s):
+    # night buses (N..) run every 30-60 min and excess wait breaks on gaps that long; the page leaves them out too
+    return s[~s["line_id"].str.startswith("N")]
+
+
 def lines(s, t, theme):
-    s = s[s["hour"].dt.date != STRIKE]
+    s = day_lines(s[s["hour"].dt.date != STRIKE])
     g = s.groupby(["line_id", "mode"])["excess_wait_min"].agg(["median", "size"]).reset_index()
     g = g[g["size"] >= 500].sort_values("median")  # at least ~500 stop-hours, so one bad hour can't top the list
     late, early = g.tail(8)[::-1], g.head(5)[::-1]
@@ -138,17 +143,18 @@ def lines(s, t, theme):
     ax.set_axisbelow(True)
     ax.tick_params(left=False)
     ax.spines["left"].set_visible(False)
-    ax.text(1.85, y[len(late) + 2], "night buses (N..) and line 72\nrun ahead of the timetable", ha="right",
+    ax.text(1.85, y[len(late) + 2], "these lines run ahead\nof the timetable", ha="right",
             va="center", color=t["text2"], fontsize=9)
     ax.set_xlabel("Median excess wait at a stop, minutes (negative = shorter wait than the timetable)")
     ax.set_title(f"Only {over} of {len(g)} lines keep people waiting more than a minute extra")
     subtitle(ax, f"Median extra wait beyond the timetable per stop and hour, by line, "
-                 f"{s['hour'].min():%d %b} to {s['hour'].max():%d %b %Y} (12 Oct strike left out)", t)
+                 f"{s['hour'].min():%d %b} to {s['hour'].max():%d %b %Y} (12 Oct strike and night buses left out)", t)
     save(fig, "lines", theme)
     return over, len(g)
 
 
 def rush(s, t, theme):
+    s = day_lines(s)
     w = s[(s["hour"].dt.day_of_week < 5) & (s["hour"].dt.date != STRIKE) & s["hour"].dt.hour.between(6, 23)]
     p = w.groupby([w["hour"].dt.hour, "mode"])["excess_wait_min"].mean().unstack()
     series = [("bus", t["ours"], 2.2), ("tram", t["ref"], 2.0), ("metro", t["muted"], 2.0)]

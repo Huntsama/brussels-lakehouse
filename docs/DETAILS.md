@@ -26,7 +26,7 @@ The question it answers:
 
 | Source | What | How often |
 |---|---|---|
-| [STIB-MIVB](https://data.belgianmobility.io/) | live vehicle positions, waiting times at ~900 stops, 2,458 stop locations | real time, so we keep snapshots |
+| [STIB-MIVB](https://data.belgianmobility.io/) | live vehicle positions, waiting times at ~2,200 stops (about 3,200 stop-lines) in the day, 2,458 stop locations | real time, so we keep snapshots |
 | STIB timetable (GTFS) | every scheduled departure (~485k for two service days) | weekly |
 | [IRCEL-CELINE](https://geo.irceline.be/sos/api/v1/) | NO₂, PM10, PM2.5 at 13 Brussels stations | hourly |
 | [Elia](https://opendata.elia.be/) | Belgian grid load (MW) | 15 min |

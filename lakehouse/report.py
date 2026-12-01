@@ -38,7 +38,7 @@ PAGE = """<!doctype html>
     <div>
       <p class="text-sm font-medium text-slate-500">Brussels open-data lakehouse</p>
       <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mt-1">Is STIB on time?</h1>
-      <p class="text-slate-600 mt-2 max-w-2xl">Every 5 minutes this page's pipeline records when the next metro, tram and bus will arrive at about 900 Brussels stops, and compares that with the official timetable.</p>
+      <p class="text-slate-600 mt-2 max-w-2xl">Every 5 minutes this page's pipeline records when the next metro, tram and bus will arrive at about 2,200 Brussels stops, and compares that with the official timetable.</p>
     </div>
     <p class="text-sm text-slate-500" id="fresh"></p>
   </header>
@@ -157,7 +157,7 @@ PAGE = """<!doctype html>
       <div>
         <h3 class="font-semibold text-slate-900 mb-2">How it works</h3>
         <ol class="list-decimal pl-4 space-y-1.5">
-          <li>Every 5 minutes an Azure Function saves STIB's live waiting times for about 900 stops. Air quality (IRCEL) and grid load (Elia) are saved every 15 minutes.</li>
+          <li>Every 5 minutes an Azure Function saves STIB's live waiting times for about 2,200 stops. Air quality (IRCEL) and grid load (Elia) are saved every 15 minutes.</li>
           <li>The raw files land untouched in an Azure data lake.</li>
           <li>dbt cleans them and builds hourly tables, with data tests on every model.</li>
           <li>Every hour GitHub Actions rebuilds this page.</li>
